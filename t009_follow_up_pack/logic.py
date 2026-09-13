@@ -353,19 +353,22 @@ def _split_sections(text: str) -> Dict[str, Any]:
 
 
 def _parse_action_line(line: str) -> Action:
-    match = ACTION_LINE_PATTERN.match(line)
+    # First, clean any bullet prefixes
+    cleaned_line = _clean_bullet(line)
+    
+    match = ACTION_LINE_PATTERN.match(cleaned_line)
     if match:
-        owner = match.group("owner")
+        owner = match.group("owner").strip()
         action = match.group("action")
         due = match.group("due")
     else:
         owner = ""
-        action = line
+        action = cleaned_line
         due = None
-        inline_match = DUE_INLINE_PATTERN.search(line)
+        inline_match = DUE_INLINE_PATTERN.search(cleaned_line)
         if inline_match:
             due = inline_match.group("due")
-            action = DUE_INLINE_PATTERN.sub("", line).strip()
+            action = DUE_INLINE_PATTERN.sub("", cleaned_line).strip()
 
     return {"owner": owner or "TBD", "action": action.strip(), "due": due}
 
